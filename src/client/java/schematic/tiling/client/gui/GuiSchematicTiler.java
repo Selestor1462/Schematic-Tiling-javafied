@@ -122,7 +122,7 @@ public class GuiSchematicTiler extends GuiBase {
                 Icons.CHECKBOX_UNSELECTED, Icons.CHECKBOX_SELECTED,
                 placementLabel
         );
-        this.checkboxCreatePlacement.setChecked(DataManager.getCreatePlacementOnLoad(), false);
+        this.checkboxCreatePlacement.setChecked(DataManager.getInstance().getCreatePlacementOnLoad(), false);
         this.addWidget(this.checkboxCreatePlacement);
 
         // Buttons
@@ -135,13 +135,19 @@ public class GuiSchematicTiler extends GuiBase {
                 applyX, buttonY, buttonWidth, 20,
                 StringUtils.translate("schematic_tiling.gui.button.apply")
         );
-        this.addButton(this.applyButton, (button, mouseButton) -> this.applyValues());
+        this.addButton(this.applyButton, (button, mouseButton) -> {
+            this.applyValues();
+            return true;
+        });
 
         ButtonGeneric cancelButton = new ButtonGeneric(
                 cancelX, buttonY, buttonWidth, 20,
                 StringUtils.translate("schematic_tiling.gui.button.cancel")
         );
-        this.addButton(cancelButton, (button, mouseButton) -> this.closeGui(true));
+        this.addButton(cancelButton, (button, mouseButton) -> {
+            this.closeGui(true);
+            return true;
+        });
 
         if (this.initError != null) {
             this.widthField.setEditable(false);
@@ -238,8 +244,8 @@ public class GuiSchematicTiler extends GuiBase {
     }
 
     @Override
-    protected void drawScreenBackground(GuiContext ctx, int mouseX, int mouseY) {
-        super.drawScreenBackground(ctx, mouseX, mouseY);
+    protected void drawScreenBackground(GuiContext ctx) {
+        super.drawScreenBackground(ctx);
         RenderUtils.drawRect(ctx, 0, 0, this.getScreenWidth(), this.getScreenHeight(), 0x80000000);
 
         boolean needsLength = this.tilingTree != null && this.tilingTree.needsLength();
@@ -253,7 +259,7 @@ public class GuiSchematicTiler extends GuiBase {
     }
 
     @Override
-    protected void drawContents(GuiContext ctx, int mouseX, int mouseY, float partialTicks) {
+    protected void drawContents(GuiContext ctx) {
         boolean needsLength = this.tilingTree != null && this.tilingTree.needsLength();
         int dialogWidth = 320;
         int dialogHeight = needsLength ? 230 : 204;

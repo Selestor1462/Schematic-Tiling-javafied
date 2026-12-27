@@ -139,10 +139,10 @@ public class GuiSchematicTilingEditor extends GuiBase {
         }
 
         @Override
-        public void render(GuiContext ctx, int mouseX, int mouseY, boolean unused) {
+        public void render(GuiContext ctx, boolean unused) {
             if (!this.visible) return;
 
-            this.hovered = this.isMouseOver(mouseX, mouseY);
+            this.hovered = this.isMouseOver(ctx.mouseX(), ctx.mouseY());
 
             if (this.isSelected && this.bgGlowColor != 0) {
                 RenderUtils.drawRect(ctx, this.x, this.y, this.width, this.height, this.bgGlowColor);
@@ -839,9 +839,6 @@ public class GuiSchematicTilingEditor extends GuiBase {
     public void initGui() {
         this.commitOpenInputs();
         super.initGui();
-        this.clearButtons();
-        this.clearTextFields();
-        this.clearWidgets();
 
         int screenW = this.getScreenWidth();
         int screenH = this.getScreenHeight();
@@ -883,9 +880,10 @@ public class GuiSchematicTilingEditor extends GuiBase {
             this.addButton(delGBtn, (btn, mBtn) -> {
                 if (!GuiBase.isShiftDown()) {
                     InfoUtils.showGuiOrInGameMessage(MessageType.WARNING, StringUtils.translate("schematic_tiling.gui.editor.warning.shift_delete_group", gName));
-                    return;
+                    return true;
                 }
                 this.deleteGroup(gName);
+                return true;
             });
 
             String gLabel = (isGroupActive ? "▶ " : "  ") + (gHasError ? "! " : "") + gName + (isGZ ? " [Z]" : "");
@@ -922,6 +920,7 @@ public class GuiSchematicTilingEditor extends GuiBase {
                 this.formGroup = gName;
                 this.saveSessionState();
                 this.initGui();
+                return true;
             });
 
             y += 18;
@@ -940,6 +939,7 @@ public class GuiSchematicTilingEditor extends GuiBase {
             this.formGroup = newGName;
             this.saveSessionState();
             this.initGui();
+            return true;
         });
 
         y += 24;
@@ -969,6 +969,7 @@ public class GuiSchematicTilingEditor extends GuiBase {
                 this.selection.setSelectedSubRegionBox(null);
                 this.saveSessionState();
                 this.initGui();
+                return true;
             });
             y += 18;
 
@@ -1037,6 +1038,7 @@ public class GuiSchematicTilingEditor extends GuiBase {
                             this.saveSessionState();
                             this.initGui();
                         }
+                        return true;
                     });
 
                     ButtonGeneric delSGBtn = new ButtonGeneric(btnDelX, y, 18, 16, "X");
@@ -1044,9 +1046,10 @@ public class GuiSchematicTilingEditor extends GuiBase {
                     this.addButton(delSGBtn, (btn, mBtn) -> {
                         if (!GuiBase.isShiftDown()) {
                             InfoUtils.showGuiOrInGameMessage(MessageType.WARNING, StringUtils.translate("schematic_tiling.gui.editor.warning.shift_delete_subgroup", sgName));
-                            return;
+                            return true;
                         }
                         this.deleteSubgroup(this.selectedGroupName, sgName);
+                        return true;
                     });
 
                     List<String> sgErrors = this.getSubgroupErrors(sg);
@@ -1117,6 +1120,7 @@ public class GuiSchematicTilingEditor extends GuiBase {
                         this.selection.setSelectedSubRegionBox(null);
                         this.saveSessionState();
                         this.initGui();
+                        return true;
                     });
 
                     y += 18;
@@ -1134,7 +1138,7 @@ public class GuiSchematicTilingEditor extends GuiBase {
                         this.addButton(delTBtn, (btn, mBtn) -> {
                             if (!GuiBase.isShiftDown()) {
                                 InfoUtils.showGuiOrInGameMessage(MessageType.WARNING, StringUtils.translate("schematic_tiling.gui.editor.warning.shift_delete_tile_box", tm.getName()));
-                                return;
+                                return true;
                             }
                             // Check if subgroup will become empty after deletion
                             String groupName = this.selectedGroupName;
@@ -1157,6 +1161,7 @@ public class GuiSchematicTilingEditor extends GuiBase {
                             }
                             this.saveSessionState();
                             this.initGui();
+                            return true;
                         });
 
                         int tileRowW = tBtnDelX - 24 - 4;
@@ -1191,6 +1196,7 @@ public class GuiSchematicTilingEditor extends GuiBase {
                         this.addButton(tileRowBtn, (btn, mBtn) -> {
                             this.openBoxForConfig(tm.getAssignedBoxName());
                             this.initGui();
+                            return true;
                         });
 
                         y += 17;
@@ -1208,6 +1214,7 @@ public class GuiSchematicTilingEditor extends GuiBase {
         createBoxBtn.setHoverStrings(StringUtils.translate("schematic_tiling.gui.editor.hover.create_box"));
         this.addButton(createBoxBtn, (btn, mBtn) -> {
             this.createUnnamedBox();
+            return true;
         });
 
         if (!this.unassignedBoxes.isEmpty()) {
@@ -1216,7 +1223,7 @@ public class GuiSchematicTilingEditor extends GuiBase {
             this.addButton(clearAllBtn, (btn, mBtn) -> {
                 if (!GuiBase.isShiftDown()) {
                     InfoUtils.showGuiOrInGameMessage(MessageType.WARNING, StringUtils.translate("schematic_tiling.gui.editor.warning.shift_clear_unassigned"));
-                    return;
+                    return true;
                 }
                 for (String uName : new ArrayList<>(this.unassignedBoxes)) {
                     this.selection.removeSubRegionBox(uName);
@@ -1227,6 +1234,7 @@ public class GuiSchematicTilingEditor extends GuiBase {
                 }
                 this.showNotification(StringUtils.translate("schematic_tiling.gui.editor.message.deleted_all_unassigned"));
                 this.initGui();
+                return true;
             });
         }
 
@@ -1244,7 +1252,7 @@ public class GuiSchematicTilingEditor extends GuiBase {
                 this.addButton(delBtn, (btn, mBtn) -> {
                     if (!GuiBase.isShiftDown()) {
                         InfoUtils.showGuiOrInGameMessage(MessageType.WARNING, StringUtils.translate("schematic_tiling.gui.editor.warning.shift_delete_box", boxName));
-                        return;
+                        return true;
                     }
                     this.selection.removeSubRegionBox(boxName);
                     if (boxName.equals(this.editingBoxName)) {
@@ -1253,6 +1261,7 @@ public class GuiSchematicTilingEditor extends GuiBase {
                     this.parseSelectionBoxes();
                     this.showNotification(StringUtils.translate("schematic_tiling.gui.editor.message.deleted_box", boxName));
                     this.initGui();
+                    return true;
                 });
 
                 Box b = this.selection.getSubRegionBox(boxName);
@@ -1273,6 +1282,7 @@ public class GuiSchematicTilingEditor extends GuiBase {
                 this.addButton(boxRowBtn, (btn, mBtn) -> {
                     this.openBoxForConfig(boxName);
                     this.initGui();
+                    return true;
                 });
 
                 y += 18;
@@ -1301,6 +1311,7 @@ public class GuiSchematicTilingEditor extends GuiBase {
             this.isFineTuning = false;
             this.saveSessionState();
             this.initGui();
+            return true;
         });
 
         ButtonGeneric tabTuneBtn = new ButtonGeneric(105, doneY, 110, 20, StringUtils.translate("schematic_tiling.gui.editor.button.fine_tune_origin"));
@@ -1309,10 +1320,14 @@ public class GuiSchematicTilingEditor extends GuiBase {
             this.isFineTuning = true;
             this.saveSessionState();
             this.initGui();
+            return true;
         });
 
         ButtonGeneric doneBtn = new ButtonGeneric(doneX, doneY, doneW, 20, StringUtils.translate("schematic_tiling.gui.editor.button.done"));
-        this.addButton(doneBtn, (btn, mBtn) -> this.closeGui(true));
+        this.addButton(doneBtn, (btn, mBtn) -> {
+            this.closeGui(true);
+            return true;
+        });
     }
 
     private void initRightPaneGroupSettings(int rx, int rw) {
@@ -1336,6 +1351,7 @@ public class GuiSchematicTilingEditor extends GuiBase {
                 this.saveSessionState();
                 this.initGui();
             }
+            return true;
         });
 
         // Group Depends on Z (Length) checkbox at y = 104
@@ -1368,6 +1384,7 @@ public class GuiSchematicTilingEditor extends GuiBase {
             this.formSubgroup = newSG;
             this.saveSessionState();
             this.initGui();
+            return true;
         });
 
         // Delete group button at y = 168
@@ -1376,9 +1393,10 @@ public class GuiSchematicTilingEditor extends GuiBase {
         this.addButton(delBtn, (btn, mBtn) -> {
             if (!GuiBase.isShiftDown()) {
                 InfoUtils.showGuiOrInGameMessage(MessageType.WARNING, StringUtils.translate("schematic_tiling.gui.editor.warning.shift_delete_group", this.selectedGroupName));
-                return;
+                return true;
             }
             this.deleteGroup(this.selectedGroupName);
+            return true;
         });
     }
 
@@ -1406,6 +1424,7 @@ public class GuiSchematicTilingEditor extends GuiBase {
                 this.saveSessionState();
                 this.initGui();
             }
+            return true;
         });
 
         // Subgroup Depends on Z (Length) checkbox at y = 104
@@ -1428,7 +1447,7 @@ public class GuiSchematicTilingEditor extends GuiBase {
         this.addButton(addTileBtn, (btn, mBtn) -> {
             if (this.selectedSubgroupName == null) {
                 this.showNotification(StringUtils.translate("schematic_tiling.gui.editor.message.select_subgroup_first"));
-                return;
+                return true;
             }
             String targetSg = this.selectedSubgroupName;
             String targetGroup = this.selectedGroupName != null ? this.selectedGroupName : "Main";
@@ -1484,6 +1503,7 @@ public class GuiSchematicTilingEditor extends GuiBase {
                 this.saveSessionState();
                 this.initGui();
             }
+            return true;
         });
 
         ButtonGeneric delSGBtn = new ButtonGeneric(rx + 102, 136, 110, 18, StringUtils.translate("schematic_tiling.gui.editor.button.delete_subgroup"));
@@ -1492,9 +1512,10 @@ public class GuiSchematicTilingEditor extends GuiBase {
         this.addButton(delSGBtn, (btn, mBtn) -> {
             if (!GuiBase.isShiftDown()) {
                 InfoUtils.showGuiOrInGameMessage(MessageType.WARNING, StringUtils.translate("schematic_tiling.gui.editor.warning.shift_delete_subgroup", this.selectedSubgroupName));
-                return;
+                return true;
             }
             this.deleteSubgroup(this.selectedGroupName, this.selectedSubgroupName);
+            return true;
         });
     }
 
@@ -1516,6 +1537,7 @@ public class GuiSchematicTilingEditor extends GuiBase {
                 }
                 this.isRenamingGroupRight = false;
                 this.initGui();
+                return true;
             });
 
             ButtonGeneric cancelGBtn = new ButtonGeneric(rx + rw - 24, ryGroup, 20, 18, "X");
@@ -1523,6 +1545,7 @@ public class GuiSchematicTilingEditor extends GuiBase {
                 this.isRenamingGroupRight = false;
                 this.saveSessionState();
                 this.initGui();
+                return true;
             });
         } else if (this.isCustomGroup) {
             this.inputCustomGroup = new GuiTextFieldGeneric(rx, ryGroup, rw - 55, 18, this.font);
@@ -1553,12 +1576,14 @@ public class GuiSchematicTilingEditor extends GuiBase {
                 this.isCustomGroup = false;
                 this.saveSessionState();
                 this.initGui();
+                return true;
             });
 
             ButtonGeneric cancelGBtn = new ButtonGeneric(rx + rw - 24, ryGroup, 20, 18, "X");
             this.addButton(cancelGBtn, (btn, mBtn) -> {
                 this.isCustomGroup = false;
                 this.initGui();
+                return true;
             });
         } else {
             int cycleBtnW = rw - 94;
@@ -1575,6 +1600,7 @@ public class GuiSchematicTilingEditor extends GuiBase {
                 this.buttonGroupSelect.setDisplayString(StringUtils.translate("schematic_tiling.gui.editor.button.group_label", this.formGroup));
                 this.saveSessionState();
                 this.initGui();
+                return true;
             });
 
             ButtonGeneric renGBtn = new ButtonGeneric(rx + rw - 90, ryGroup, 46, 18, StringUtils.translate("schematic_tiling.gui.editor.button.rename"));
@@ -1582,6 +1608,7 @@ public class GuiSchematicTilingEditor extends GuiBase {
             this.addButton(renGBtn, (btn, mBtn) -> {
                 this.isRenamingGroupRight = true;
                 this.initGui();
+                return true;
             });
 
             ButtonGeneric newGBtn = new ButtonGeneric(rx + rw - 40, ryGroup, 36, 18, StringUtils.translate("schematic_tiling.gui.editor.button.new"));
@@ -1595,6 +1622,7 @@ public class GuiSchematicTilingEditor extends GuiBase {
                 this.selectedGroupName = newG;
                 this.saveSessionState();
                 this.initGui();
+                return true;
             });
         }
 
@@ -1624,6 +1652,7 @@ public class GuiSchematicTilingEditor extends GuiBase {
                 }
                 this.isRenamingSubgroupRight = false;
                 this.initGui();
+                return true;
             });
 
             ButtonGeneric cancelSGBtn = new ButtonGeneric(rx + rw - 24, rySubgroup, 20, 18, "X");
@@ -1631,6 +1660,7 @@ public class GuiSchematicTilingEditor extends GuiBase {
                 this.isRenamingSubgroupRight = false;
                 this.saveSessionState();
                 this.initGui();
+                return true;
             });
         } else if (this.isCustomSubgroup) {
             this.inputCustomSubgroup = new GuiTextFieldGeneric(rx, rySubgroup, rw - 55, 18, this.font);
@@ -1664,12 +1694,14 @@ public class GuiSchematicTilingEditor extends GuiBase {
                 this.isCustomSubgroup = false;
                 this.saveSessionState();
                 this.initGui();
+                return true;
             });
 
             ButtonGeneric cancelSGBtn = new ButtonGeneric(rx + rw - 24, rySubgroup, 20, 18, "X");
             this.addButton(cancelSGBtn, (btn, mBtn) -> {
                 this.isCustomSubgroup = false;
                 this.initGui();
+                return true;
             });
         } else {
             // Only auto-select first subgroup if subgroups exist and current selection is invalid
@@ -1688,6 +1720,7 @@ public class GuiSchematicTilingEditor extends GuiBase {
             this.addButton(renSGBtn, (btn, mBtn) -> {
                 this.isRenamingSubgroupRight = true;
                 this.initGui();
+                return true;
             });
 
             ButtonGeneric newSGBtn = new ButtonGeneric(rx + rw - 40, rySubgroup, 36, 18, StringUtils.translate("schematic_tiling.gui.editor.button.new"));
@@ -1705,13 +1738,14 @@ public class GuiSchematicTilingEditor extends GuiBase {
                 }
                 this.saveSessionState();
                 this.initGui();
+                return true;
             });
 
             this.buttonSubgroupSelect = new ButtonGeneric(rx, rySubgroup, cycleBtnW, 18, StringUtils.translate("schematic_tiling.gui.editor.button.subgroup_label", this.formSubgroup != null ? this.formSubgroup : "(None)"));
             this.buttonSubgroupSelect.setHoverStrings(StringUtils.translate("schematic_tiling.gui.editor.hover.cycle_subgroup"));
             this.buttonSubgroupSelect.setEnabled(!sgNames.isEmpty());
             this.addButton(this.buttonSubgroupSelect, (btn, mBtn) -> {
-                if (sgNames.isEmpty()) return;
+                if (sgNames.isEmpty()) return true;
                 int idx = sgNames.indexOf(this.formSubgroup);
                 int next = (idx + 1) % sgNames.size();
                 this.formSubgroup = sgNames.get(next);
@@ -1719,6 +1753,7 @@ public class GuiSchematicTilingEditor extends GuiBase {
                 this.buttonSubgroupSelect.setDisplayString(StringUtils.translate("schematic_tiling.gui.editor.button.subgroup_label", this.formSubgroup));
                 this.saveSessionState();
                 this.initGui();
+                return true;
             });
         }
 
@@ -1765,6 +1800,7 @@ public class GuiSchematicTilingEditor extends GuiBase {
         this.addButton(this.buttonRole, (btn, mBtn) -> {
             this.cycleRole();
             this.buttonRole.setDisplayString(StringUtils.translate("schematic_tiling.gui.editor.button.role_label", this.getRoleName(this.currentRole)));
+            return true;
         });
 
         // 5. Save and Cancel Buttons at y = 206
@@ -1776,6 +1812,7 @@ public class GuiSchematicTilingEditor extends GuiBase {
         saveBtn.setEnabled(subgroupExists);
         this.addButton(saveBtn, (btn, mBtn) -> {
             this.applyTilingToCurrentBox();
+            return true;
         });
 
         ButtonGeneric cancelBtn = new ButtonGeneric(rx + 76, ryActions, 60, 20, StringUtils.translate("schematic_tiling.gui.editor.button.cancel"));
@@ -1784,6 +1821,7 @@ public class GuiSchematicTilingEditor extends GuiBase {
             this.editingBoxName = null;
             this.saveSessionState();
             this.initGui();
+            return true;
         });
     }
 
@@ -1800,6 +1838,7 @@ public class GuiSchematicTilingEditor extends GuiBase {
             this.widthIsBigger = !this.widthIsBigger;
             this.saveSessionState();
             this.initGui();
+            return true;
         });
 
         this.inputTuneWidth = new GuiTextFieldGeneric(tuneXs[1], 78, 30, 18, this.font);
@@ -1813,6 +1852,7 @@ public class GuiSchematicTilingEditor extends GuiBase {
             this.lengthIsBigger = !this.lengthIsBigger;
             this.saveSessionState();
             this.initGui();
+            return true;
         });
 
         this.inputTuneLength = new GuiTextFieldGeneric(tuneXs[1], 122, 30, 18, this.font);
@@ -1837,12 +1877,14 @@ public class GuiSchematicTilingEditor extends GuiBase {
         applyTuneBtn.setHoverStrings(StringUtils.translate("schematic_tiling.gui.editor.hover.apply_origin"));
         this.addButton(applyTuneBtn, (btn, mBtn) -> {
             this.applyFineTuning();
+            return true;
         });
 
         ButtonGeneric resetOrigBtn = new ButtonGeneric(rx + 106, 214, 110, 20, StringUtils.translate("schematic_tiling.gui.editor.button.reset_auto"));
         resetOrigBtn.setHoverStrings(StringUtils.translate("schematic_tiling.gui.editor.hover.reset_auto"));
         this.addButton(resetOrigBtn, (btn, mBtn) -> {
             this.resetOrigin();
+            return true;
         });
     }
 
@@ -2524,8 +2566,8 @@ public class GuiSchematicTilingEditor extends GuiBase {
     }
 
     @Override
-    protected void drawScreenBackground(GuiContext ctx, int mouseX, int mouseY) {
-        super.drawScreenBackground(ctx, mouseX, mouseY);
+    protected void drawScreenBackground(GuiContext ctx) {
+        super.drawScreenBackground(ctx);
         int screenW = this.getScreenWidth();
         int screenH = this.getScreenHeight();
 
@@ -2543,7 +2585,7 @@ public class GuiSchematicTilingEditor extends GuiBase {
     }
 
     @Override
-    protected void drawContents(GuiContext ctx, int mouseX, int mouseY, float partialTicks) {
+    protected void drawContents(GuiContext ctx) {
         // Check if subregion names have changed (e.g., renamed via Litematica menu)
         Collection<String> currentSubRegionNames = this.selection.getAllSubRegionNames();
         if (!currentSubRegionNames.equals(this.lastKnownSubRegionNames)) {
@@ -2583,7 +2625,7 @@ public class GuiSchematicTilingEditor extends GuiBase {
         int rightX = 15 + leftW + 10;
 
         if (this.isFineTuning) {
-            this.drawRightPaneFineTuning(ctx, rightX, mouseX, mouseY);
+            this.drawRightPaneFineTuning(ctx, rightX, ctx.mouseX(), ctx.mouseY());
         } else if (this.editingBoxName != null) {
             this.drawRightPaneBoxConfig(ctx, rightX);
         } else if (this.selectedSubgroupName != null) {

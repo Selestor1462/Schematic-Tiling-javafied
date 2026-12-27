@@ -51,6 +51,7 @@ public abstract class MixinGuiAreaSelectionEditorNormal extends GuiBase {
 
             this.addButton(tilingBtn, (btn, mouseBtn) -> {
                 GuiBase.openGui(new GuiSchematicTilingEditor(this.selection, this));
+                return true;
             });
         }
     }

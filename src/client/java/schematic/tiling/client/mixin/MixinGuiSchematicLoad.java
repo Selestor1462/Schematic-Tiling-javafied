@@ -46,7 +46,10 @@ public abstract class MixinGuiSchematicLoad extends GuiSchematicBrowserBase impl
 
         SchematicTilingJavafied.LOGGER.info("Parts schematic selected: '{}'. Adding Tile button.", selected.getName());
 
-        List<ButtonBase> buttons = ((GuiBaseAccessor) this).getButtons();
+        List<ButtonBase> buttons = this.widgets.stream()
+                .filter(ButtonBase.class::isInstance)
+                .map(ButtonBase.class::cast)
+                .toList();
 
         // Find the Material List button to place the Tile button right next to it
         String matListLabel = StringUtils.translate("litematica.gui.button.material_list");
@@ -90,7 +93,10 @@ public abstract class MixinGuiSchematicLoad extends GuiSchematicBrowserBase impl
         GuiSchematicLoad loadScreen = (GuiSchematicLoad) (Object) this;
         this.addButton(tileButton, (btn, mouseButton) -> {
             GuiBase.openGui(new GuiSchematicTiler(selected, loadScreen));
+            return true;
         });
+
+        this.addCachedButton(tileButton);
 
         SchematicTilingJavafied.LOGGER.info("Tile button successfully added at ({}, {}).", tileX, y);
     }
